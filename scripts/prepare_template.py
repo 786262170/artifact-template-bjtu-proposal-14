@@ -50,8 +50,9 @@ def replace_hint(shape, text):
         run._r.insert(0, style)
 
 def replace_picture(slide, page, shape):
+    if (page, shape.shape_id) in {(1, 2), (2, 2), (14, 3)}:
+        return  # Preserve the original school logo, including its crop and stacking order.
     frame = (shape.left,shape.top,shape.width,shape.height)
-    shape_id = shape.shape_id
     remove_shape(shape)
     if page == 12:
         arrow = slide.shapes.add_shape(MSO_SHAPE.CHEVRON,*frame)
@@ -59,7 +60,6 @@ def replace_picture(slide, page, shape):
         arrow.fill.fore_color.rgb = RGBColor.from_string('005EAA')
         arrow.line.fill.background()
         return
-    credit = page == 14 and shape_id == 8
     replacement = slide.shapes.add_textbox(*frame)
     tf = replacement.text_frame
     tf.vertical_anchor = MSO_ANCHOR.MIDDLE
@@ -67,11 +67,11 @@ def replace_picture(slide, page, shape):
     p = tf.paragraphs[0]
     p.alignment = PP_ALIGN.CENTER
     run = p.add_run()
-    run.text = '原框架由豆包 AI 辅助生成' if credit else '北京交通大学'
+    run.text = '原框架由豆包 AI 辅助生成'
     run.font.name = 'Noto Sans SC'
-    run.font.size = Pt(9 if credit else 20 if page == 2 else 29)
-    run.font.bold = not credit
-    run.font.color.rgb = RGBColor.from_string('536677' if credit else '005EAA')
+    run.font.size = Pt(9)
+    run.font.bold = False
+    run.font.color.rgb = RGBColor.from_string('536677')
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -103,8 +103,10 @@ def main():
         for shape in list(slide.shapes):
             if shape.shape_type==MSO_SHAPE_TYPE.PICTURE:
                 replace_picture(slide,page,shape)
+        embedded = set(slide._element.xpath('.//@r:embed'))
         for rel in list(slide.part.rels.values()):
-            if rel.reltype.rsplit('/',1)[-1] in ('image','notesSlide'):
+            unused_image = rel.reltype.endswith('/image') and rel.rId not in embedded
+            if unused_image or rel.reltype.endswith('/notesSlide'):
                 slide.part.drop_rel(rel.rId)
     # The source also links every speaker note directly from presentation.xml.rels.
     for rel in list(deck.part.rels.values()):
