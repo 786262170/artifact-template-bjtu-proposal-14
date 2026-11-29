@@ -79,7 +79,7 @@ def main():
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
     if hashlib.sha256(args.original.read_bytes()).hexdigest() != "0fef0989560339a44b6b60e39cf046802f9e2aef7353c1a7e84a70a933fcce17":
-        parser.error("Expected the source revision documented in README.md")
+        parser.error("Expected the original 14-slide framework (source file SHA-256 mismatch)")
     deck = Presentation(args.original)
     if len(deck.slides) != 14:
         parser.error('Expected the original 14-slide framework')
