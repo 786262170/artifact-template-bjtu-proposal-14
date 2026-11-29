@@ -6,8 +6,6 @@ from pathlib import Path
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
-from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
-from pptx.util import Pt
 
 # Each pair identifies a native text box in the source deck.
 SLOTS = {
@@ -59,19 +57,7 @@ def replace_picture(slide, page, shape):
         arrow.fill.solid()
         arrow.fill.fore_color.rgb = RGBColor.from_string('005EAA')
         arrow.line.fill.background()
-        return
-    replacement = slide.shapes.add_textbox(*frame)
-    tf = replacement.text_frame
-    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    tf.word_wrap = False
-    p = tf.paragraphs[0]
-    p.alignment = PP_ALIGN.CENTER
-    run = p.add_run()
-    run.text = '原框架由豆包 AI 辅助生成'
-    run.font.name = 'Noto Sans SC'
-    run.font.size = Pt(9)
-    run.font.bold = False
-    run.font.color.rgb = RGBColor.from_string('536677')
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
