@@ -1,0 +1,7 @@
+interface:
+  display_name: "北交大硕士开题 · BJTU Proposal 14"
+  short_description: "用学生 pre 填充北交大 14 页开题原稿，生成可编辑的答辩汇报"
+  icon_large: "./assets/preview.png"
+  default_prompt: "请用 $artifact-template-bjtu-proposal-14 将我的 pre 整理成 14 页北交大开题报告，标出材料缺口。"
+policy:
+  allow_implicit_invocation: true
